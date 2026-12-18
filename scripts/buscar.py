@@ -276,11 +276,13 @@ def fecha_relativa(texto, hoy=None):
         return (hoy - dt.timedelta(days=7)).isoformat()
     if re.search(r"last month|mes pasado", t):
         return (hoy - dt.timedelta(days=30)).isoformat()
-    numero = re.search(r"(\d+|una?|an?|one)\s+(d[ií]as?|days?|semanas?|weeks?|mes(?:es)?|months?)", t)
+    if re.search(r"last year|año pasado", t):
+        return (hoy - dt.timedelta(days=365)).isoformat()
+    numero = re.search(r"(\d+|una?|an?|one)\s+(d[ií]as?|days?|semanas?|weeks?|mes(?:es)?|months?|años?|years?)", t)
     if not numero:
         return ""
     n = int(numero.group(1)) if numero.group(1).isdigit() else 1
-    dias = {"d": 1, "s": 7, "w": 7, "m": 30}[numero.group(2)[0]]
+    dias = {"d": 1, "s": 7, "w": 7, "m": 30, "a": 365, "y": 365}[numero.group(2)[0]]
     return (hoy - dt.timedelta(days=n * dias)).isoformat()
 
 
@@ -467,6 +469,7 @@ def autocomprobacion():
     assert a_usd(1500, "INR") == 18.0 and a_usd(100, "XYZ") is None
     assert montos("USD 1.000 - 3.000") == [1000.0, 3000.0] == montos("USD 1,000 - 3,000")
     assert montos("Over USD 3,000") == [3000.0] and montos("USD 15 - 45 / hour") == [15.0, 45.0]
+    assert fecha_relativa("4 years ago", hoy) == "2022-12-02" and fecha_relativa("Hace 2 años", hoy) == "2024-12-01"
     assert fecha_relativa("Last month", hoy) == "2026-11-01" and fecha_relativa("3 weeks ago", hoy) == "2026-11-10"
     assert tarifa_maxima({"texto": "Rate: $15-20/hr, part time contract"}) == 20.0
     assert tarifa_maxima({"texto": "Budget $500 fixed"}) is None
