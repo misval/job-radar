@@ -104,32 +104,26 @@ def documento(empresa, puesto, url, a, pitch, mensaje, cv, sin_texto=False):
         f"- Coincide con tu stack: {', '.join(a['hallado']) or 'nada reconocible, revisar a mano'}",
         f"- Piden y no tenés: {', '.join(a['brechas']) or 'nada de la lista'}",
         "",
-        "## Para pegar en el formulario",
+        "## Propuesta (para pegar en la plataforma o responder el mail)",
         pitch,
         "",
-        "## Mensaje corto (LinkedIn o email)",
+        "## Mensaje corto (chat de la plataforma, DM o primer contacto)",
         mensaje,
         "",
-        f"({len(mensaje)} caracteres: entra en la nota de invitación de LinkedIn)",
+        "## Dónde enviarla",
+        "- Workana, Freelancer.com o Upwork: desde el link, con el botón de enviar propuesta.",
+        "- HN o Reddit: respondé por mail o mensaje directo a quien publicó (no en un comentario público).",
+        "- Bolsas y empresas (contrato): aplicá en el link y, si hay mail de contacto, mandá la propuesta ahí.",
         "",
-        "## A quién mandarlo en LinkedIn",
-        "1. Buscá la empresa en LinkedIn → sección **Personas** → filtrá por "
-        "Reclutamiento / Talent Acquisition / Recursos Humanos.",
-        "2. Si no aparece nadie de RRHH, buscá quién lidera: CTO, Engineering Manager, Tech Lead.",
-        "3. **Conectar** con nota personalizada (ahí pega el mensaje de arriba, máx. 200 caracteres).",
-        "4. Si acepta, mandale el párrafo del formulario y el link del CV.",
-        "",
-        "A la página de la empresa **no** se le puede escribir: tiene que ser una persona. "
-        "Una sola por empresa, y el mensaje **no reemplaza** la postulación por el link.",
-        "",
-        "## CV a enviar",
-        f"`{cv.relative_to(RAIZ) if cv.is_relative_to(RAIZ) else cv}`",
+        "## Adjunto / portfolio",
+        f"`{cv.relative_to(RAIZ) if cv.is_relative_to(RAIZ) else cv}` (o el link a tu portfolio)",
         "",
         "## Antes de enviar",
-        "- [ ] Postular por el link de la oferta (el mensaje de LinkedIn es un complemento)",
-        "- [ ] Confirmar que la empresa y el puesto son reales (abrir el link)",
-        "- [ ] Revisar las brechas: no mencionarlas ni prometerlas",
-        "- [ ] Ajustar una línea con algo específico de la empresa que te haya gustado",
+        "- [ ] Abrir el link: confirmar que el proyecto sigue abierto y cuántas propuestas tiene",
+        "- [ ] Confirmar que el cliente tiene pago verificado (en las plataformas)",
+        "- [ ] Personalizar la primera línea con un detalle concreto del pedido",
+        "- [ ] Si es precio fijo: convertir tu tarifa a un total por entregable antes de mandar",
+        "- [ ] No prometer lo que aparece en brechas",
     ]
     if a["brechas"]:
         lineas.append(f"- [ ] Si piden {', '.join(a['brechas'])}, no postularse por eso: aplicar solo si el resto encaja")
@@ -206,7 +200,7 @@ def autocomprobacion():
     b = analizar("Senior Angular Engineer, 5+ years. You will build dashboards.")
     assert b["nivel"] == "senior" and b["idioma"] == "en", b
     pitch, mensaje = redactar("Acme", "Backend Developer", a)
-    assert "Acme" in pitch, (pitch, mensaje)
+    assert "Backend Developer" in pitch, (pitch, mensaje)  # la propuesta nombra el pedido del cliente
     assert len(mensaje) <= 200, (len(mensaje), mensaje)
     c = analizar("We are looking for a backend engineer with Node.js and a real-time API.")
     pitch_en, mensaje_en = redactar("Acme", "Backend Engineer", c)

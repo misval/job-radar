@@ -1,5 +1,13 @@
 # job-radar
 
+> **Fork freelance (misval):** esta versión busca **proyectos y clientes freelance de AWS / Amazon Connect**
+> en vez de empleo full time. Suma Freelancer.com, Workana, el hilo mensual "Seeking Freelancer" de Hacker News
+> y r/forhire; en las bolsas y ATS solo deja trabajos por contrato/freelance; descarta lo que paga menos de
+> `tarifa_minima_hora_usd` (25) o proyectos fijos por debajo de `presupuesto_fijo_minimo_usd` (150); puntúa más
+> alto lo que nombra Amazon Connect; y el agente redacta **propuestas** en lugar de cartas de postulación.
+> El CSV sigue el pipeline `nueva → propuesta_enviada → conversacion → presupuesto_enviado → ganado/perdido`.
+> Todo se ajusta en `config.example.json` (o tu `config.json` local) y `fuentes.json`.
+
 [![Tests](https://github.com/Fabrizio9898/job-radar/actions/workflows/test.yml/badge.svg)](https://github.com/Fabrizio9898/job-radar/actions/workflows/test.yml)
 
 **Tu búsqueda laboral en piloto automático, en tu PC.** Todos los días, a la hora que elijas, una

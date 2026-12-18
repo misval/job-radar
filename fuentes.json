@@ -76,45 +76,48 @@
     "platzi"
   ],
   "remote_rocketship": [
-    "country/argentina/jobs/junior-fullstack-developer/",
-    "country/argentina/jobs/junior-software-engineer/",
-    "country/argentina/jobs/fullstack-developer/",
-    "country/argentina/jobs/frontend-developer/",
-    "country/argentina/jobs/backend-developer/",
-    "country/latin-america/jobs/junior-fullstack-developer/",
-    "country/latin-america/jobs/junior-software-engineer/",
-    "country/latin-america/jobs/ai-engineer/"
+    "country/latin-america/jobs/devops-engineer/",
+    "country/latin-america/jobs/cloud-engineer/",
+    "country/argentina/jobs/devops-engineer/"
   ],
   "getonbrd": [
-    "react",
-    "node",
-    "typescript",
-    "full stack",
-    "nestjs",
-    "next.js",
-    "n8n",
-    "react native"
+    "aws",
+    "amazon connect",
+    "devops",
+    "cloud"
   ],
   "himalayas": [
-    "typescript",
-    "react",
-    "node.js",
-    "full stack",
-    "nestjs",
-    "ai automation",
-    "react native"
+    "amazon connect",
+    "aws",
+    "contact center"
   ],
   "remotive": [
-    "typescript",
-    "react",
-    "node",
-    "full stack",
-    "automation"
+    "amazon connect",
+    "aws",
+    "contact center"
   ],
   "remoteok": [
-    "react",
-    "node",
-    "typescript",
-    "full stack"
+    "aws",
+    "devops"
+  ],
+  "freelancer": [
+    "amazon connect",
+    "aws connect",
+    "aws lambda",
+    "amazon lex",
+    "contact center aws"
+  ],
+  "workana": [
+    "amazon connect",
+    "aws",
+    "contact center",
+    "lambda"
+  ],
+  "hn_freelance": [
+    "seeking freelancer"
+  ],
+  "reddit": [
+    "forhire",
+    "jobbit"
   ]
 }

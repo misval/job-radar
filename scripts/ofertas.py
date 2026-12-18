@@ -29,9 +29,12 @@ CAMPOS = [
     "fecha", "fuente", "empresa", "puesto", "ubicacion", "modalidad", "url",
     "estado", "contacto", "notas", "requisitos", "ajuste", "verificacion",
     "fecha_publicacion", "proximo_paso", "motivo_descarte", "postulada_el",
-    "ultima_actualizacion",
+    "ultima_actualizacion", "presupuesto", "propuestas",
 ]
-ESTADOS = {"nueva", "aplicada", "respondida", "entrevista", "oferta", "rechazada", "descartada"}
+# Pipeline freelance: nueva → propuesta_enviada → conversacion → presupuesto_enviado → ganado / perdido.
+# Los estados del flujo de empleo siguen valiendo para no romper un ofertas.csv viejo.
+ESTADOS = {"nueva", "propuesta_enviada", "conversacion", "presupuesto_enviado", "ganado", "perdido",
+           "aplicada", "respondida", "entrevista", "oferta", "rechazada", "descartada"}
 AJUSTES = {"", "alto", "medio", "bajo"}
 VERIFICACION = {"", "verificada", "parcial", "sin_verificar"}
 PARAMS_DE_RASTREO = re.compile(

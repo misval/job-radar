@@ -6,8 +6,10 @@ Uso:
   python scripts/buscar.py --palabras backend --dias 7 --anos-min 2
   python scripts/buscar.py --palabras "node,nestjs" --palabras api --sin-palabras "php,wordpress"
 
-Lee fuentes.json y los filtros de config.json, consulta las APIs públicas de cada ATS y de las bolsas de empleo, y lee
-con Scrapling las páginas públicas de Remote Rocketship. Filtra por puesto, seniority, ubicación, antigüedad,
+Lee fuentes.json y los filtros de config.json, consulta las APIs públicas de cada ATS, de las bolsas de empleo y de
+las plataformas freelance (Freelancer.com, Workana, el hilo "Seeking Freelancer" de HN y r/forhire), y lee
+con Scrapling las páginas públicas de Remote Rocketship. En las bolsas y ATS solo deja los trabajos por contrato o
+freelance; descarta lo que paga menos que tu tarifa mínima. Filtra por puesto, seniority, ubicación, antigüedad,
 años pedidos y palabras clave, quita lo que ya está en ofertas.csv y escribe candidatos.json.
 Los filtros de la línea de comandos pisan los de config.json solo para esa corrida.
 
@@ -48,21 +50,21 @@ def limpiar(texto):
     return re.sub(r"\s+", " ", SIN_ETIQUETAS.sub(" ", html.unescape(html.unescape(texto or "")))).strip()
 
 
-def obtener(url):
+def obtener(url, **opciones):
     """Devuelve la respuesta, o None si falla. Nunca interrumpe la búsqueda completa."""
     from scrapling.fetchers import Fetcher
 
     time.sleep(PAUSA)
     try:
-        respuesta = Fetcher.get(url, timeout=30)
+        respuesta = Fetcher.get(url, timeout=30, **opciones)
     except Exception as error:
         print(f"  ERROR {url}: {type(error).__name__}")
         return None
     return respuesta
 
 
-def json_de(url, etiqueta, fallos):
-    respuesta = obtener(url)
+def json_de(url, etiqueta, fallos, **opciones):
+    respuesta = obtener(url, **opciones)
     if respuesta is None or respuesta.status != 200:
         fallos.append(f"{etiqueta} ({getattr(respuesta, 'status', 'error')})")
         return None
@@ -200,7 +202,7 @@ def desde_himalayas(consulta, fallos):
                 fuente="Himalayas", empresa=j.get("companyName", ""), puesto=j.get("title", ""),
                 ubicacion=PAIS if PAIS in lugares else "Worldwide",
                 url=j.get("applicationLink") or j.get("guid") or "", fecha=fecha_de_epoch(j.get("pubDate")),
-                texto=limpiar(j.get("description")),
+                texto=f"tipo: {j.get('employmentType', '')}. " + limpiar(j.get("description")),
             )
 
 
@@ -210,7 +212,8 @@ def desde_remotive(consulta, fallos):
         yield dict(
             fuente="Remotive", empresa=j.get("company_name", "").strip(), puesto=j.get("title", ""),
             ubicacion=j.get("candidate_required_location", ""), url=j.get("url", ""),
-            fecha=(j.get("publication_date") or "")[:10], texto=limpiar(j.get("description")),
+            fecha=(j.get("publication_date") or "")[:10],
+            texto=f"tipo: {j.get('job_type', '')}. " + limpiar(j.get("description")),
         )
 
 
@@ -221,35 +224,182 @@ def desde_remoteok(etiqueta, fallos):
         yield dict(
             fuente="Remote OK", empresa=j.get("company", ""), puesto=j.get("position", ""),
             ubicacion=j.get("location") or "", url=j.get("url", ""),
-            fecha=(j.get("date") or "")[:10], texto=limpiar(j.get("description")),
+            fecha=(j.get("date") or "")[:10],
+            texto=f"tipo: {' '.join(j.get('tags') or [])}. " + limpiar(j.get("description")),
         )
+
+# ---------------------------------------------------------------- fuentes freelance
+# Plataformas donde todo es trabajo por proyecto: no se les aplica el filtro de modalidad ni el de ubicación.
+FREELANCE_NATIVO = {"Freelancer.com", "Workana", "HN Seeking Freelancer", "Reddit"}
+MONEDAS_USD = {"USD": 1.0, "EUR": 1.08, "GBP": 1.27, "CAD": 0.72, "AUD": 0.65}
+UBICACION_FREELANCE = "Remoto (freelance)"
+
+
+def a_usd(monto, moneda):
+    tasa = MONEDAS_USD.get((moneda or "").upper())
+    return round(monto * tasa, 2) if tasa and monto is not None else None
+
+
+def desde_freelancer(consulta, fallos):
+    """Freelancer.com: API pública de proyectos activos, sin login."""
+    url = ("https://www.freelancer.com/api/projects/0.1/projects/active/"
+           f"?query={quote(consulta)}&limit=100&full_description=true&job_details=true")
+    datos = json_de(url, f"freelancer/{consulta}", fallos)
+    for p in ((datos or {}).get("result") or {}).get("projects", []):
+        presupuesto, moneda = p.get("budget") or {}, (p.get("currency") or {}).get("code", "")
+        minimo, maximo = presupuesto.get("minimum"), presupuesto.get("maximum")
+        por_hora = p.get("type") == "hourly"
+        habilidades = ", ".join(j.get("name", "") for j in p.get("jobs") or [])
+        yield dict(
+            fuente="Freelancer.com", empresa=f"cliente {p.get('owner_id', '')}", puesto=p.get("title", ""),
+            ubicacion=UBICACION_FREELANCE, url=f"https://www.freelancer.com/projects/{p.get('seo_url', p.get('id'))}",
+            fecha=fecha_de_epoch(p.get("time_submitted")),
+            texto=limpiar(f"{p.get('description') or p.get('preview_description', '')} Habilidades: {habilidades}"),
+            presupuesto=f"{moneda} {minimo or '?'}-{maximo or '?'} {'por hora' if por_hora else 'fijo'}",
+            tarifa_max=a_usd(maximo, moneda) if por_hora else None,
+            fijo_max=None if por_hora else a_usd(maximo, moneda),
+            propuestas=(p.get("bid_stats") or {}).get("bid_count", ""),
+        )
+
+
+def fecha_relativa(texto, hoy=None):
+    """'Hace 3 horas', 'Ayer', 'Hace 2 días', 'Hace una semana' -> fecha ISO aproximada."""
+    hoy = hoy or dt.date.today()
+    t = (texto or "").lower()
+    if re.search(r"minuto|hora|hoy|segundo|instante", t):
+        return hoy.isoformat()
+    if "ayer" in t:
+        return (hoy - dt.timedelta(days=1)).isoformat()
+    numero = re.search(r"(\d+|una?)\s+(d[ií]as?|semanas?|mes(?:es)?)", t)
+    if not numero:
+        return ""
+    n = 1 if numero.group(1) in ("un", "una") else int(numero.group(1))
+    dias = {"d": 1, "s": 7, "m": 30}[numero.group(2)[0]]
+    return (hoy - dt.timedelta(days=n * dias)).isoformat()
+
+
+def montos(texto):
+    """'USD 1.000 - 3.000' -> [1000.0, 3000.0]"""
+    return [float(n.replace(".", "").replace(",", ".")) for n in re.findall(r"\d[\d.,]*", texto or "")]
+
+
+def desde_workana(consulta, fallos):
+    """Workana (LatAm): el buscador devuelve JSON si se lo pide como XHR. Solo proyectos públicos."""
+    for idioma in F.get("workana_idiomas", ["es", "en"]):
+        for pagina in (1, 2, 3):
+            url = f"https://www.workana.com/jobs?language={idioma}&query={quote(consulta)}&page={pagina}"
+            datos = json_de(url, f"workana/{idioma}/{consulta}", fallos,
+                            headers={"X-Requested-With": "XMLHttpRequest", "Accept": "application/json"})
+            resultados = ((datos or {}).get("results") or {})
+            for p in resultados.get("results", []):
+                presupuesto = limpiar(p.get("budget"))
+                valores = montos(presupuesto)
+                maximo = max(valores) if valores else None
+                yield dict(
+                    fuente="Workana", empresa=f"{p.get('authorName') or 'cliente'} (Workana)",
+                    puesto=limpiar(p.get("title")), ubicacion=UBICACION_FREELANCE,
+                    url=f"https://www.workana.com/job/{p.get('slug', '')}", fecha=fecha_relativa(p.get("postedDate")),
+                    texto=limpiar(f"{p.get('description', '')} Habilidades: "
+                                  + ", ".join(h.get("anchorText", "") for h in p.get("skills") or [])),
+                    presupuesto=f"{presupuesto} {'por hora' if p.get('isHourly') else 'fijo'}"
+                                + ("" if p.get("hasVerifiedPaymentMethod") else " (pago sin verificar)"),
+                    tarifa_max=maximo if p.get("isHourly") and "USD" in presupuesto else None,
+                    fijo_max=maximo if not p.get("isHourly") and "USD" in presupuesto else None,
+                    propuestas="".join(re.findall(r"\d+", p.get("totalBids") or "")),
+                )
+            if not ((resultados.get("pagination") or {}).get("nextPage")):
+                break
+
+
+def desde_hn_freelance(_, fallos):
+    """Hilo mensual 'Ask HN: Freelancer? Seeking freelancer?': solo los comentarios SEEKING FREELANCER."""
+    busqueda = json_de("https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&query=freelancer",
+                       "hn/hilo", fallos)
+    hilo = next((h for h in (busqueda or {}).get("hits", []) if "freelancer" in (h.get("title") or "").lower()), None)
+    if not hilo:
+        fallos.append("hn (no encontré el hilo del mes)")
+        return
+    datos = json_de(f"https://hn.algolia.com/api/v1/items/{hilo['objectID']}", "hn/comentarios", fallos)
+    for c in (datos or {}).get("children", []):
+        crudo = c.get("text") or ""
+        texto = limpiar(crudo)
+        if not re.match(r"\W*seeking\s+freelancer", texto, re.I):
+            continue
+        primera = limpiar(re.split(r"<p>", crudo, maxsplit=1)[0])
+        yield dict(
+            fuente="HN Seeking Freelancer", empresa=f"HN {c.get('author', '')}", puesto=primera[:120],
+            ubicacion=UBICACION_FREELANCE, url=f"https://news.ycombinator.com/item?id={c.get('id')}",
+            fecha=(c.get("created_at") or "")[:10], texto=texto,
+        )
+
+
+def desde_reddit(sub, fallos):
+    """Subreddits de trabajos (r/forhire): solo los posts marcados [Hiring]."""
+    datos = json_de(f"https://www.reddit.com/r/{sub}/new.json?limit=100", f"reddit/{sub}", fallos,
+                    headers={"User-Agent": "job-radar/1.0 (busqueda de proyectos freelance)"})
+    for hijo in ((datos or {}).get("data") or {}).get("children", []):
+        d = hijo.get("data") or {}
+        titulo = d.get("title", "")
+        if not re.search(r"\[\s*hiring\s*\]", titulo, re.I):
+            continue
+        yield dict(
+            fuente="Reddit", empresa=f"u/{d.get('author', '')}", puesto=titulo[:140], ubicacion=UBICACION_FREELANCE,
+            url=f"https://www.reddit.com{d.get('permalink', '')}", fecha=fecha_de_epoch(d.get("created_utc")),
+            texto=limpiar(d.get("selftext")),
+        )
+
+
+TARIFA = re.compile(
+    r"(?:\$|usd\s?)\s?(\d{1,3}(?:\.\d+)?)\s?(?:k\b)?(?:\s?(?:-|–|to|a)\s?(?:\$|usd\s?)?\s?(\d{1,3}(?:\.\d+)?))?"
+    r"\s?(?:usd\s?)?(?:/|per\s|por\s|an?\s)\s?(?:h\b|hr|hour|hora)", re.I)
+
+
+def tarifa_maxima(o):
+    """Tarifa por hora máxima en USD: la que da la plataforma o la que dice el texto. None si no dice."""
+    if o.get("tarifa_max") is not None:
+        return o["tarifa_max"]
+    valores = [float(n) for par in TARIFA.findall(o.get("texto", "")) for n in par if n]
+    return max(valores) if valores else None
 
 
 def compilar(f):
     """Deja listos los filtros que dependen de la corrida (config.json + línea de comandos)."""
     return dict(
         dias=f["antiguedad_maxima_dias"], anos_min=f["anos_minimos"], anos_max=f["anos_maximos"],
+        dias_freelance=f.get("antiguedad_freelance_dias", f["antiguedad_maxima_dias"]),
+        modalidad=re.compile(f["modalidad_si"], re.I) if f.get("modalidad_si") else None,
+        tarifa_min=f.get("tarifa_minima_hora_usd"), fijo_min=f.get("presupuesto_fijo_minimo_usd"),
         palabras_si=[re.compile(g, re.I) for g in f["palabras_si"] if g],
         palabras_no=re.compile(f["palabras_no"], re.I) if f["palabras_no"] else None,
     )
 
 
 def motivo_de_rechazo(o, hoy, f):
-    if not PUESTO_SI.search(o["puesto"]):
+    nativo = o.get("fuente") in FREELANCE_NATIVO
+    # En las plataformas freelance los títulos son libres ("Need help with my contact flow"): el tema lo decide palabras_si.
+    if not nativo and not PUESTO_SI.search(o["puesto"]):
         return "puesto"
     if PUESTO_NO.search(o["puesto"]):
-        return "seniority o stack"
+        return "seniority o rubro"
     if not o["url"]:
         return "sin url"
-    global_real = LUGAR_GLOBAL.search(o["ubicacion"])
-    if LUGAR_NO.search(o["ubicacion"]) or not (global_real or LUGAR_SI.search(o["ubicacion"] + " " + o["texto"][:1500])):
-        return "ubicacion"
+    if not nativo:
+        global_real = LUGAR_GLOBAL.search(o["ubicacion"])
+        if LUGAR_NO.search(o["ubicacion"]) or not (global_real or LUGAR_SI.search(o["ubicacion"] + " " + o["texto"][:1500])):
+            return "ubicacion"
+        if f.get("modalidad") and not f["modalidad"].search(f"{o['puesto']} {o['texto'][:4000]}"):
+            return "no es freelance"
     if o["fecha"]:
         try:
-            if (hoy - dt.date.fromisoformat(o["fecha"])).days > f["dias"]:
+            if (hoy - dt.date.fromisoformat(o["fecha"])).days > (f.get("dias_freelance", f["dias"]) if nativo else f["dias"]):
                 return "antigua"
         except ValueError:
             pass
+    tarifa = tarifa_maxima(o)
+    if f.get("tarifa_min") and tarifa is not None and tarifa < f["tarifa_min"]:
+        return "paga poco"
+    if f.get("fijo_min") and o.get("fijo_max") is not None and o["fijo_max"] < f["fijo_min"]:
+        return "presupuesto bajo"
     pedidos = [int(n) for n in ANOS.findall(o["texto"]) if int(n) <= 15]
     if pedidos and max(pedidos) > f["anos_max"]:
         return "pide mas anos"
@@ -268,7 +418,7 @@ def autocomprobacion():
     # Las palabras clave de tu config.json no entran en la prueba: solo se prueban las de la línea de comandos.
     CONFIG["filtros"] = {**CONFIG["filtros"], "palabras_si": [], "palabras_no": ""}
     base = dict(puesto="Backend Developer", url="https://x.com/1", ubicacion="Remote - Argentina", fecha="2026-11-28",
-                texto="We use Node.js and PostgreSQL. 3+ years of experience.")
+                texto="Contract role. We use Node.js and PostgreSQL. 3+ years of experience.")
 
     def motivo(cambios=None, **args):
         a = argparse.Namespace(palabras=None, sin_palabras=None, dias=None, anos_min=None, anos_max=None)
@@ -285,8 +435,19 @@ def autocomprobacion():
     assert motivo(dias=2) == "antigua"
     assert motivo(anos_min=4) == "pide menos anos"
     assert motivo(anos_max=2) == "pide mas anos"
-    assert motivo({"texto": "Node.js"}, anos_min=4) is None  # si no dice años, no se descarta
+    assert motivo({"texto": "Contract. Node.js"}, anos_min=4) is None  # si no dice años, no se descarta
+    if CONFIG["filtros"].get("modalidad_si"):
+        assert motivo({"texto": "Full-time employee. Node.js"}) == "no es freelance"
+    if CONFIG["filtros"].get("tarifa_minima_hora_usd"):
+        assert motivo({"texto": "Contract, $10-15/hr. Node.js"}) == "paga poco"
     assert motivo({"fecha": ""}, dias=1) is None
+    assert fecha_relativa("Hace 3 horas", hoy) == "2026-12-01"
+    assert fecha_relativa("Ayer", hoy) == "2026-11-30"
+    assert fecha_relativa("Hace 2 semanas", hoy) == "2026-11-17"
+    assert montos("USD 1.000 - 3.000") == [1000.0, 3000.0]
+    assert tarifa_maxima({"texto": "Rate: $15-20/hr, part time contract"}) == 20.0
+    assert tarifa_maxima({"texto": "Budget $500 fixed"}) is None
+    assert tarifa_maxima({"tarifa_max": 40.0, "texto": "$10/hr"}) == 40.0
     print("buscar.py: OK")
     return 0
 
@@ -308,6 +469,8 @@ def main():
         "workable": desde_workable, "remote_rocketship": desde_remote_rocketship,
         "getonbrd": desde_getonbrd, "himalayas": desde_himalayas,
         "remotive": desde_remotive, "remoteok": desde_remoteok,
+        "freelancer": desde_freelancer, "workana": desde_workana,
+        "hn_freelance": desde_hn_freelance, "reddit": desde_reddit,
     }
     registradas = leer(CSV_DEFECTO)
     hoy = dt.date.today()
@@ -326,6 +489,7 @@ def main():
                     continue
                 oferta["anos_pedidos"] = sorted({int(n) for n in ANOS.findall(oferta["texto"]) if int(n) <= 15})
                 oferta["emails"] = sorted({e.lower() for e in EMAIL.findall(oferta["texto"]) if not e.lower().endswith(".png")})
+                oferta["tarifa_detectada"] = tarifa_maxima(oferta)
                 oferta["extracto"] = oferta.pop("texto")[:1800]
                 candidatas.append(oferta)
             if detalle:
@@ -336,7 +500,7 @@ def main():
     if fallos:
         print(f"Fuentes sin datos ({len(fallos)}): " + ", ".join(fallos))
     for c in candidatas:
-        print(f"- {c['empresa']} | {c['puesto']} | {c['ubicacion'][:60]} | {c['fecha']} | años={c['anos_pedidos']} | {c['url']}")
+        print(f"- [{c['fuente']}] {c['empresa']} | {c['puesto']} | {c.get('presupuesto') or c['ubicacion'][:40]} | {c['fecha']} | {c['url']}")
     return 0
 
 
