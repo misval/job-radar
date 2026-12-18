@@ -272,6 +272,10 @@ def fecha_relativa(texto, hoy=None):
         return hoy.isoformat()
     if "ayer" in t or "yesterday" in t:
         return (hoy - dt.timedelta(days=1)).isoformat()
+    if re.search(r"last week|semana pasada", t):
+        return (hoy - dt.timedelta(days=7)).isoformat()
+    if re.search(r"last month|mes pasado", t):
+        return (hoy - dt.timedelta(days=30)).isoformat()
     numero = re.search(r"(\d+|una?|an?|one)\s+(d[ií]as?|days?|semanas?|weeks?|mes(?:es)?|months?)", t)
     if not numero:
         return ""
@@ -281,8 +285,9 @@ def fecha_relativa(texto, hoy=None):
 
 
 def montos(texto):
-    """'USD 1.000 - 3.000' -> [1000.0, 3000.0]"""
-    return [float(n.replace(".", "").replace(",", ".")) for n in re.findall(r"\d[\d.,]*", texto or "")]
+    """'USD 1.000 - 3.000' o 'USD 1,000 - 3,000' -> [1000.0, 3000.0]"""
+    numeros = [re.sub(r"[.,](?=\d{3}(?!\d))", "", n).replace(",", ".") for n in re.findall(r"\d[\d.,]*\d|\d", texto or "")]
+    return [float(n) for n in numeros]
 
 
 def desde_workana(consulta, fallos):
@@ -460,7 +465,9 @@ def autocomprobacion():
     assert fecha_relativa("Hace 2 semanas", hoy) == "2026-11-17"
     assert fecha_relativa("3 days ago", hoy) == "2026-11-28" and fecha_relativa("Yesterday", hoy) == "2026-11-30"
     assert a_usd(1500, "INR") == 18.0 and a_usd(100, "XYZ") is None
-    assert montos("USD 1.000 - 3.000") == [1000.0, 3000.0]
+    assert montos("USD 1.000 - 3.000") == [1000.0, 3000.0] == montos("USD 1,000 - 3,000")
+    assert montos("Over USD 3,000") == [3000.0] and montos("USD 15 - 45 / hour") == [15.0, 45.0]
+    assert fecha_relativa("Last month", hoy) == "2026-11-01" and fecha_relativa("3 weeks ago", hoy) == "2026-11-10"
     assert tarifa_maxima({"texto": "Rate: $15-20/hr, part time contract"}) == 20.0
     assert tarifa_maxima({"texto": "Budget $500 fixed"}) is None
     assert tarifa_maxima({"tarifa_max": 40.0, "texto": "$10/hr"}) == 40.0

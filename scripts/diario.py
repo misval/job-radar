@@ -51,7 +51,8 @@ def ajuste_de(extracto, puesto=""):
     encontrados = {m.lower() for m in STACK.findall(texto)}
     # Tu especialidad (p. ej. Amazon Connect) nombrada en el aviso vale más que contar tecnologías sueltas.
     nicho = bool(PRIORIDAD and PRIORIDAD.search(texto))
-    if len(encontrados) >= AJUSTE["alto_desde"] or (nicho and len(encontrados) >= 2):
+    # Si tu especialidad está en el título, es alto aunque el aviso sea corto.
+    if len(encontrados) >= AJUSTE["alto_desde"] or (nicho and len(encontrados) >= 2) or (PRIORIDAD and PRIORIDAD.search(puesto)):
         return "alto"
     if len(encontrados) >= AJUSTE["medio_desde"] or nicho:
         return "medio"
@@ -235,6 +236,7 @@ def main():
 def autocomprobacion():
     # Mezcla de stacks para que valga con la config de ejemplo y con una personalizada (Java/.NET).
     assert ajuste_de("Amazon Connect contact flows with Lambda and DynamoDB, Python") == "alto"
+    assert ajuste_de("Need help", "Amazon Connect") == "alto"
     assert ajuste_de("Need Amazon Connect help") in ("medio", "alto")
     assert ajuste_de("Buscamos vendedor con auto propio") == "bajo"
     assert idioma_de("Buscamos desarrollador con experiencia en Node") == "es"

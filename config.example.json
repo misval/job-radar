@@ -16,7 +16,7 @@
   "pais": "Argentina",
   "filtros": {
     "puesto_si": "\\baws\\b|amazon|connect|contact.?cent|call.?cent|ccaas|\\bivr\\b|\\blex\\b|lambda|serverless|cloud|devops|dev.?ops|sre|site reliability|infra|platform|terraform|kubernetes|\\bk8s\\b|migrat|sysadmin|system administrator|systems engineer|backend|engineer|consult|telephon|voice",
-    "puesto_no": "\\b(staff|principal|lead|director|head|vp|chief|architect|arquitecto)\\b|\\b(agent|agente|operador|teleoperador|representative|appointment setter|setter|closer|telemarketing|televentas|sales|ventas|comercial(?:es)?|marketing|recruit\\w*|data entry|virtual assistant|asistente virtual|seo)\\b|\\b(fba|seller|kdp|ppc|listings?|shopify|amazon ads|merch|marketplace listings?)\\b|(?<!\\w)\\.net\\b|\\b(data engineer|data scientist|java|kotlin|php|wordpress|power bi|penetration|pentest\\w*|cybersecurity|react native)\\b|\\b(full.?stack|front.?end|mern|mean stack|mobile app|flutter|ui/ux|ux/ui|landing page|web design|diseño web|tienda|e-?commerce store)\\b",
+    "puesto_no": "\\b(staff|principal|lead|director|head|vp|chief|architect|arquitecto)\\b|\\b(agent|agente|operador|teleoperador|representative|appointment setter|setter|closer|telemarketing|televentas|sales|ventas|comercial(?:es)?|marketing|recruit\\w*|data entry|virtual assistant|asistente virtual|seo)\\b|\\b(fba|seller|kdp|ppc|listings?|shopify|amazon ads|merch|marketplace listings?)\\b|(?<!\\w)\\.net\\b|\\b(data engineer|data scientist|java|kotlin|php|wordpress|power bi|penetration|pentest\\w*|cybersecurity|react native)\\b|\\b(full.?stack|front.?end|mern|mean stack|mobile app|flutter|ui/ux|ux/ui|landing page|web design|diseño web|tienda|e-?commerce store)\\b|\\b(mvp|portal|repricing|zoho|crm automation|web3|blockchain|analytics engineer|interview assistance|interview)\\b",
     "lugar_si": "argentin|buenos aires|latam|latin america|latinoam|south america|americas\\b|remote|remoto|freelance",
     "lugar_global": "\\b(worldwide|anywhere|global)\\b",
     "lugar_no": "\\b(us only|usa only|united states only|emea only|apac only|europe only|on.?site|presencial)\\b",
@@ -29,7 +29,7 @@
     "antiguedad_freelance_dias": 14,
     "palabras_si": [
       "amazon connect|aws connect|\\baws\\b|amazon web services",
-      "amazon connect|contact flows?|ccaas|\\bivr\\b|devops|dev ops|infra\\w*|terraform|cloudformation|\\bcdk\\b|\\bec2\\b|\\becs\\b|\\beks\\b|fargate|\\bvpc\\b|\\biam\\b|lambda|serverless|cloudwatch|\\brds\\b|route ?53|cloudfront|load balancer|\\balb\\b|kubernetes|\\bk8s\\b|docker|ci/?cd|github actions|codepipeline|pipeline|deploy\\w*|migra\\w*|architect\\w*|arquitectura|networking|\\bsre\\b|monitoring|monitoreo|cost optim\\w*|security group|backup|disaster recovery|sysadmin|cloud engineer|ingenier[oa] cloud"
+      "amazon connect|contact flows?|ccaas|\\bivr\\b|devops|dev ops|infraestructura|infrastructure|terraform|cloudformation|\\bcdk\\b|\\bec2\\b|\\becs\\b|\\beks\\b|fargate|\\bvpc\\b|\\biam\\b|lambda|serverless|cloudwatch|\\brds\\b|route ?53|cloudfront|load balancer|kubernetes|\\bk8s\\b|ci/?cd|github actions|codepipeline|migra\\w*|vmware|virtual machine|networking|\\bsre\\b|monitoring|monitoreo|cost optim\\w*|security group|backup|disaster recovery|sysadmin|cloud engineer|ingenier[oa] cloud|aws (?:architect|consultant|engineer|expert|specialist|setup|account)"
     ],
     "palabras_no": "",
     "workana_idiomas": [
@@ -45,7 +45,7 @@
     "descartar_por_monto": false
   },
   "ajuste": {
-    "stack": "amazon connect|aws connect|contact flows?|contact lens|amazon lex|ccaas|\\bivr\\b|terraform|cloudformation|\\bcdk\\b|\\bec2\\b|\\becs\\b|\\beks\\b|fargate|\\bvpc\\b|\\biam\\b|lambda|cloudwatch|\\brds\\b|route ?53|cloudfront|api gateway|\\bs3\\b|dynamodb|kinesis|step functions|devops|ci/?cd|github actions|codepipeline|docker|kubernetes|migrat\\w*|cost optim\\w*|\\bsre\\b|networking|python|bash",
+    "stack": "amazon connect|aws connect|contact flows?|contact lens|amazon lex|ccaas|\\bivr\\b|terraform|cloudformation|\\bcdk\\b|\\bec2\\b|\\becs\\b|\\beks\\b|fargate|\\bvpc\\b|\\biam\\b|lambda|cloudwatch|\\brds\\b|route ?53|cloudfront|api gateway|\\bs3\\b|dynamodb|kinesis|step functions|devops|ci/?cd|github actions|codepipeline|docker|kubernetes|migrat\\w*|cost optim\\w*|\\bsre\\b|networking|python|bash|vmware|virtual machine|\\bami\\b|aws sam|\\bsam\\b",
     "prioridad": "amazon connect|aws connect|contact flows?|ccaas|contact cent(?:er|re)",
     "alto_desde": 4,
     "medio_desde": 2
