@@ -83,6 +83,22 @@
       [
         "Node.js",
         "node(?:\\.?js)?\\b"
+      ],
+      [
+        "Kinesis",
+        "kinesis"
+      ],
+      [
+        "AWS Glue",
+        "\\bglue\\b"
+      ],
+      [
+        "QuickSight",
+        "quicksight"
+      ],
+      [
+        "Amazon Q",
+        "amazon q\\b"
       ]
     ],
     "brecha": [
@@ -110,46 +126,35 @@
     "proyectos": [
       [
         {
-          "es": "una solución de callbacks en Amazon Connect para un banco",
-          "en": "a callback solution on Amazon Connect for a bank"
+          "es": "el mantenimiento y la evolución de un contact center en Amazon Connect en producción (features nuevas, mejoras e incidentes críticos)",
+          "en": "maintaining and evolving a production Amazon Connect contact center (new features, improvements and high-priority incidents)"
         },
-        "callback|queue|cola|wait time|espera|banco|bank|financ",
+        "amazon connect|contact flow|ivr|support|soporte|incident|maintain|mantenimiento|administra",
         {
-          "es": "callbacks en Amazon Connect",
-          "en": "Amazon Connect callbacks"
+          "es": "un contact center en Amazon Connect en producción",
+          "en": "a production Amazon Connect contact center"
         }
       ],
       [
         {
-          "es": "extensiones a medida para Amazon Connect (Lambda + contact flows)",
-          "en": "custom Amazon Connect extensions (Lambda + contact flows)"
+          "es": "pipelines de exportación de datos desde Amazon Connect con Kinesis, DynamoDB Streams y Glue, consumidos en QuickSight",
+          "en": "data export pipelines from Amazon Connect with Kinesis, DynamoDB Streams and Glue, consumed in QuickSight"
         },
-        "amazon connect|contact flow|lambda|ivr|integrat",
+        "kinesis|glue|quicksight|dynamodb|stream|data|datos|report|analytics|etl|pipeline",
         {
-          "es": "extensiones para Amazon Connect",
-          "en": "Amazon Connect extensions"
+          "es": "pipelines de datos de Connect a QuickSight",
+          "en": "Connect-to-QuickSight data pipelines"
         }
       ],
       [
         {
-          "es": "una migración de contact center a AWS",
-          "en": "a contact center migration to AWS"
+          "es": "una prueba de concepto con Amazon Q y un pipeline de transformación de archivos para modernizar la documentación de los agentes",
+          "en": "an Amazon Q proof of concept with a file-transformation pipeline to modernize agent documentation"
         },
-        "migrat|migra|genesys|avaya|cisco|five9|legacy",
+        "amazon q|bedrock|\\bai\\b|\\bia\\b|genai|llm|knowledge|documentation|documentaci|chatbot|rag",
         {
-          "es": "una migración a AWS",
-          "en": "an AWS migration"
-        }
-      ],
-      [
-        {
-          "es": "un pipeline de transcripción de audio en AWS",
-          "en": "an audio transcription pipeline on AWS"
-        },
-        "transcri|speech|voice|audio|contact lens|analytics",
-        {
-          "es": "transcripción de audio en AWS",
-          "en": "audio transcription on AWS"
+          "es": "una PoC con Amazon Q",
+          "en": "an Amazon Q proof of concept"
         }
       ]
     ],
