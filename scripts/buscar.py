@@ -374,7 +374,9 @@ def compilar(f):
         dias_freelance=f.get("antiguedad_freelance_dias", f["antiguedad_maxima_dias"]),
         modalidad=re.compile(f["modalidad_si"], re.I) if f.get("modalidad_si") else None,
         full_time=re.compile(f["modalidad_no"], re.I) if f.get("modalidad_no") else None,
-        tarifa_min=f.get("tarifa_minima_hora_usd"), fijo_min=f.get("presupuesto_fijo_minimo_usd"),
+        # Con descartar_por_monto=false los montos chicos no se descartan: diario.py los marca en el reporte.
+        tarifa_min=f.get("tarifa_minima_hora_usd") if f.get("descartar_por_monto", True) else None,
+        fijo_min=f.get("presupuesto_fijo_minimo_usd") if f.get("descartar_por_monto", True) else None,
         palabras_si=[re.compile(g, re.I) for g in f["palabras_si"] if g],
         palabras_no=re.compile(f["palabras_no"], re.I) if f["palabras_no"] else None,
     )
@@ -450,7 +452,7 @@ def autocomprobacion():
     if CONFIG["filtros"].get("modalidad_no"):
         assert motivo({"texto": "tipo: Full Time. Contract. Node.js"}) == "full time"
         assert motivo({"texto": "Part-time contract, not full time. Node.js"}) is None
-    if CONFIG["filtros"].get("tarifa_minima_hora_usd"):
+    if CONFIG["filtros"].get("tarifa_minima_hora_usd") and CONFIG["filtros"].get("descartar_por_monto", True):
         assert motivo({"texto": "Contract, $10-15/hr. Node.js"}) == "paga poco"
     assert motivo({"fecha": ""}, dias=1) is None
     assert fecha_relativa("Hace 3 horas", hoy) == "2026-12-01"
@@ -504,6 +506,11 @@ def main():
                 oferta["anos_pedidos"] = sorted({int(n) for n in ANOS.findall(oferta["texto"]) if int(n) <= 15})
                 oferta["emails"] = sorted({e.lower() for e in EMAIL.findall(oferta["texto"]) if not e.lower().endswith(".png")})
                 oferta["tarifa_detectada"] = tarifa_maxima(oferta)
+                oferta["debajo_del_minimo"] = bool(
+                    (F.get("tarifa_minima_hora_usd") and oferta["tarifa_detectada"] is not None
+                     and oferta["tarifa_detectada"] < F["tarifa_minima_hora_usd"])
+                    or (F.get("presupuesto_fijo_minimo_usd") and oferta.get("fijo_max") is not None
+                        and oferta["fijo_max"] < F["presupuesto_fijo_minimo_usd"]))
                 oferta["extracto"] = oferta.pop("texto")[:1800]
                 candidatas.append(oferta)
             if detalle:

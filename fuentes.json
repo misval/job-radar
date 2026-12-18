@@ -82,19 +82,20 @@
   ],
   "getonbrd": [
     "aws",
-    "amazon connect",
     "devops",
-    "cloud"
+    "cloud",
+    "sre"
   ],
   "himalayas": [
     "amazon connect",
     "aws",
-    "contact center"
+    "devops",
+    "terraform"
   ],
   "remotive": [
     "amazon connect",
     "aws",
-    "contact center"
+    "devops"
   ],
   "remoteok": [
     "aws",
@@ -102,15 +103,20 @@
   ],
   "freelancer": [
     "amazon connect",
-    "aws connect",
+    "aws",
+    "aws devops",
+    "terraform aws",
     "aws lambda",
-    "amazon lex",
-    "contact center aws"
+    "aws migration",
+    "cloudformation",
+    "aws infrastructure"
   ],
   "workana": [
     "amazon connect",
     "aws",
-    "contact center",
+    "devops",
+    "terraform",
+    "infraestructura cloud",
     "lambda"
   ],
   "hn_freelance": [

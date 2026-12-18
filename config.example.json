@@ -15,8 +15,8 @@
   },
   "pais": "Argentina",
   "filtros": {
-    "puesto_si": "\\baws\\b|amazon|connect|contact.?cent|call.?cent|ccaas|\\bivr\\b|\\blex\\b|lambda|serverless|cloud|devops|telephon|voice|chatbot|backend|engineer|develop|desarroll|program|integrat|integra|consult",
-    "puesto_no": "\\b(staff|principal|lead|director|head|vp|chief|architect|arquitecto)\\b|\\b(agent|agente|operador|teleoperador|representative|appointment setter|setter|closer|telemarketing|televentas|sales|ventas|comercial(?:es)?|marketing|recruit\\w*|data entry|virtual assistant|asistente virtual|seo)\\b|\\b(fba|seller|kdp|ppc|listings?|shopify|amazon ads|merch|marketplace listings?)\\b|(?<!\\w)\\.net\\b|\\b(data engineer|data scientist|java|kotlin|php|wordpress|power bi|penetration|pentest\\w*|cybersecurity|react native)\\b",
+    "puesto_si": "\\baws\\b|amazon|connect|contact.?cent|call.?cent|ccaas|\\bivr\\b|\\blex\\b|lambda|serverless|cloud|devops|dev.?ops|sre|site reliability|infra|platform|terraform|kubernetes|\\bk8s\\b|migrat|sysadmin|system administrator|systems engineer|backend|engineer|consult|telephon|voice",
+    "puesto_no": "\\b(staff|principal|lead|director|head|vp|chief|architect|arquitecto)\\b|\\b(agent|agente|operador|teleoperador|representative|appointment setter|setter|closer|telemarketing|televentas|sales|ventas|comercial(?:es)?|marketing|recruit\\w*|data entry|virtual assistant|asistente virtual|seo)\\b|\\b(fba|seller|kdp|ppc|listings?|shopify|amazon ads|merch|marketplace listings?)\\b|(?<!\\w)\\.net\\b|\\b(data engineer|data scientist|java|kotlin|php|wordpress|power bi|penetration|pentest\\w*|cybersecurity|react native)\\b|\\b(full.?stack|front.?end|mern|mean stack|mobile app|flutter|ui/ux|ux/ui|landing page|web design|diseño web|tienda|e-?commerce store)\\b",
     "lugar_si": "argentin|buenos aires|latam|latin america|latinoam|south america|americas\\b|remote|remoto|freelance",
     "lugar_global": "\\b(worldwide|anywhere|global)\\b",
     "lugar_no": "\\b(us only|usa only|united states only|emea only|apac only|europe only|on.?site|presencial)\\b",
@@ -26,9 +26,10 @@
     "anos_minimos": 0,
     "anos_maximos": 6,
     "antiguedad_maxima_dias": 30,
-    "antiguedad_freelance_dias": 10,
+    "antiguedad_freelance_dias": 14,
     "palabras_si": [
-      "amazon connect|aws connect|\\baws\\b|amazon web services|\\blambda\\b|cloudformation|\\bcdk\\b|terraform|amazon lex|ccaas|contact flows?|\\bivr\\b|contact center"
+      "amazon connect|aws connect|\\baws\\b|amazon web services",
+      "amazon connect|contact flows?|ccaas|\\bivr\\b|devops|dev ops|infra\\w*|terraform|cloudformation|\\bcdk\\b|\\bec2\\b|\\becs\\b|\\beks\\b|fargate|\\bvpc\\b|\\biam\\b|lambda|serverless|cloudwatch|\\brds\\b|route ?53|cloudfront|load balancer|\\balb\\b|kubernetes|\\bk8s\\b|docker|ci/?cd|github actions|codepipeline|pipeline|deploy\\w*|migra\\w*|architect\\w*|arquitectura|networking|\\bsre\\b|monitoring|monitoreo|cost optim\\w*|security group|backup|disaster recovery|sysadmin|cloud engineer|ingenier[oa] cloud"
     ],
     "palabras_no": "",
     "workana_idiomas": [
@@ -40,11 +41,12 @@
       "argentina",
       "latin-america"
     ],
-    "modalidad_no": "full.?time|tiempo completo|jornada completa|40\\s*(?:hours|horas|hrs)"
+    "modalidad_no": "full.?time|tiempo completo|jornada completa|40\\s*(?:hours|horas|hrs)",
+    "descartar_por_monto": false
   },
   "ajuste": {
-    "stack": "amazon connect|aws connect|contact flows?|contact lens|amazon lex|\\blex\\b|lambda|dynamodb|cloudformation|\\bcdk\\b|terraform|api gateway|kinesis|cloudwatch|step functions|\\bs3\\b|python|node\\.?js|typescript|salesforce|servicenow|zendesk|\\bivr\\b|ccaas|genesys|twilio|polly|transcribe|bedrock|amazon q",
-    "prioridad": "amazon connect|aws connect|contact flows?|ccaas",
+    "stack": "amazon connect|aws connect|contact flows?|contact lens|amazon lex|ccaas|\\bivr\\b|terraform|cloudformation|\\bcdk\\b|\\bec2\\b|\\becs\\b|\\beks\\b|fargate|\\bvpc\\b|\\biam\\b|lambda|cloudwatch|\\brds\\b|route ?53|cloudfront|api gateway|\\bs3\\b|dynamodb|kinesis|step functions|devops|ci/?cd|github actions|codepipeline|docker|kubernetes|migrat\\w*|cost optim\\w*|\\bsre\\b|networking|python|bash",
+    "prioridad": "amazon connect|aws connect|contact flows?|ccaas|contact cent(?:er|re)",
     "alto_desde": 4,
     "medio_desde": 2
   },

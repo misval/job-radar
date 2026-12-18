@@ -153,7 +153,8 @@ def main():
             "fuente": c.get("fuente", ""), "empresa": c.get("empresa", ""), "puesto": c.get("puesto", ""),
             "ubicacion": c.get("ubicacion", ""), "url": c.get("url", ""),
             "modalidad": "Freelance" if "freelance" in c.get("ubicacion", "").lower() else "Contrato remoto",
-            "presupuesto": c.get("presupuesto") or (f"hasta USD {c['tarifa_detectada']:g}/h" if c.get("tarifa_detectada") else ""),
+            "presupuesto": (c.get("presupuesto") or (f"hasta USD {c['tarifa_detectada']:g}/h" if c.get("tarifa_detectada") else ""))
+                           + (" · debajo de tu tarifa" if c.get("debajo_del_minimo") else ""),
             "propuestas": str(c.get("propuestas", "")),
             "ajuste": ajuste, "verificacion": "sin_verificar", "fecha_publicacion": c.get("fecha", ""),
             "notas": c.get("extracto", "")[:1500],
@@ -202,7 +203,9 @@ def main():
     ofertas.escribir(ofertas.CSV_DEFECTO, filas)
 
     orden = {"alto": 0, "medio": 1, "bajo": 2, "": 3}
-    cola = sorted((f for f in filas if f["estado"] == "nueva"), key=lambda f: orden.get(f["ajuste"], 3))
+    # Primero el ajuste (Amazon Connect / infra AWS) y, dentro de cada nivel, lo más nuevo: en freelance gana el primero.
+    cola = sorted((f for f in filas if f["estado"] == "nueva"), key=lambda f: f.get("fecha_publicacion") or "", reverse=True)
+    cola = sorted(cola, key=lambda f: orden.get(f["ajuste"], 3))
     con_mail = [f for f in cola if "@" in f.get("contacto", "")]
     sin_mail = [f for f in cola if "@" not in f.get("contacto", "")]
     aplicadas_hoy = [f for f in filas if f["estado"] in ("aplicada", "propuesta_enviada") and f.get("postulada_el") == hoy]
