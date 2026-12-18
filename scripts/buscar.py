@@ -231,7 +231,9 @@ def desde_remoteok(etiqueta, fallos):
 # ---------------------------------------------------------------- fuentes freelance
 # Plataformas donde todo es trabajo por proyecto: no se les aplica el filtro de modalidad ni el de ubicación.
 FREELANCE_NATIVO = {"Freelancer.com", "Workana", "HN Seeking Freelancer", "Reddit"}
-MONEDAS_USD = {"USD": 1.0, "EUR": 1.08, "GBP": 1.27, "CAD": 0.72, "AUD": 0.65}
+# Aproximado, solo para comparar contra tu tarifa mínima. Moneda desconocida: no se filtra por monto.
+MONEDAS_USD = {"USD": 1.0, "EUR": 1.08, "GBP": 1.27, "CAD": 0.72, "AUD": 0.65, "NZD": 0.6, "SGD": 0.75,
+               "INR": 0.012, "PKR": 0.0036, "PHP": 0.017, "MXN": 0.055, "BRL": 0.18, "HKD": 0.13}
 UBICACION_FREELANCE = "Remoto (freelance)"
 
 
@@ -266,15 +268,15 @@ def fecha_relativa(texto, hoy=None):
     """'Hace 3 horas', 'Ayer', 'Hace 2 días', 'Hace una semana' -> fecha ISO aproximada."""
     hoy = hoy or dt.date.today()
     t = (texto or "").lower()
-    if re.search(r"minuto|hora|hoy|segundo|instante", t):
+    if re.search(r"minut|hora|hour|hoy|today|segundo|second|instante|just now", t):
         return hoy.isoformat()
-    if "ayer" in t:
+    if "ayer" in t or "yesterday" in t:
         return (hoy - dt.timedelta(days=1)).isoformat()
-    numero = re.search(r"(\d+|una?)\s+(d[ií]as?|semanas?|mes(?:es)?)", t)
+    numero = re.search(r"(\d+|una?|an?|one)\s+(d[ií]as?|days?|semanas?|weeks?|mes(?:es)?|months?)", t)
     if not numero:
         return ""
-    n = 1 if numero.group(1) in ("un", "una") else int(numero.group(1))
-    dias = {"d": 1, "s": 7, "m": 30}[numero.group(2)[0]]
+    n = int(numero.group(1)) if numero.group(1).isdigit() else 1
+    dias = {"d": 1, "s": 7, "w": 7, "m": 30}[numero.group(2)[0]]
     return (hoy - dt.timedelta(days=n * dias)).isoformat()
 
 
@@ -349,6 +351,9 @@ def desde_reddit(sub, fallos):
         )
 
 
+# Señales fuertes de trabajo por proyecto: ganan aunque el aviso también diga "full time" en otro lado.
+POR_PROYECTO = re.compile(r"freelanc|part.?time|medio tiempo|hourly|por hora|por proyecto|project.?based|fractional", re.I)
+
 TARIFA = re.compile(
     r"(?:\$|usd\s?)\s?(\d{1,3}(?:\.\d+)?)\s?(?:k\b)?(?:\s?(?:-|–|to|a)\s?(?:\$|usd\s?)?\s?(\d{1,3}(?:\.\d+)?))?"
     r"\s?(?:usd\s?)?(?:/|per\s|por\s|an?\s)\s?(?:h\b|hr|hour|hora)", re.I)
@@ -368,6 +373,7 @@ def compilar(f):
         dias=f["antiguedad_maxima_dias"], anos_min=f["anos_minimos"], anos_max=f["anos_maximos"],
         dias_freelance=f.get("antiguedad_freelance_dias", f["antiguedad_maxima_dias"]),
         modalidad=re.compile(f["modalidad_si"], re.I) if f.get("modalidad_si") else None,
+        full_time=re.compile(f["modalidad_no"], re.I) if f.get("modalidad_no") else None,
         tarifa_min=f.get("tarifa_minima_hora_usd"), fijo_min=f.get("presupuesto_fijo_minimo_usd"),
         palabras_si=[re.compile(g, re.I) for g in f["palabras_si"] if g],
         palabras_no=re.compile(f["palabras_no"], re.I) if f["palabras_no"] else None,
@@ -387,8 +393,11 @@ def motivo_de_rechazo(o, hoy, f):
         global_real = LUGAR_GLOBAL.search(o["ubicacion"])
         if LUGAR_NO.search(o["ubicacion"]) or not (global_real or LUGAR_SI.search(o["ubicacion"] + " " + o["texto"][:1500])):
             return "ubicacion"
-        if f.get("modalidad") and not f["modalidad"].search(f"{o['puesto']} {o['texto'][:4000]}"):
+        todo = f"{o['puesto']} {o['texto'][:4000]}"
+        if f.get("modalidad") and not f["modalidad"].search(todo):
             return "no es freelance"
+        if f.get("full_time") and f["full_time"].search(todo) and not POR_PROYECTO.search(todo):
+            return "full time"
     if o["fecha"]:
         try:
             if (hoy - dt.date.fromisoformat(o["fecha"])).days > (f.get("dias_freelance", f["dias"]) if nativo else f["dias"]):
@@ -438,12 +447,17 @@ def autocomprobacion():
     assert motivo({"texto": "Contract. Node.js"}, anos_min=4) is None  # si no dice años, no se descarta
     if CONFIG["filtros"].get("modalidad_si"):
         assert motivo({"texto": "Full-time employee. Node.js"}) == "no es freelance"
+    if CONFIG["filtros"].get("modalidad_no"):
+        assert motivo({"texto": "tipo: Full Time. Contract. Node.js"}) == "full time"
+        assert motivo({"texto": "Part-time contract, not full time. Node.js"}) is None
     if CONFIG["filtros"].get("tarifa_minima_hora_usd"):
         assert motivo({"texto": "Contract, $10-15/hr. Node.js"}) == "paga poco"
     assert motivo({"fecha": ""}, dias=1) is None
     assert fecha_relativa("Hace 3 horas", hoy) == "2026-12-01"
     assert fecha_relativa("Ayer", hoy) == "2026-11-30"
     assert fecha_relativa("Hace 2 semanas", hoy) == "2026-11-17"
+    assert fecha_relativa("3 days ago", hoy) == "2026-11-28" and fecha_relativa("Yesterday", hoy) == "2026-11-30"
+    assert a_usd(1500, "INR") == 18.0 and a_usd(100, "XYZ") is None
     assert montos("USD 1.000 - 3.000") == [1000.0, 3000.0]
     assert tarifa_maxima({"texto": "Rate: $15-20/hr, part time contract"}) == 20.0
     assert tarifa_maxima({"texto": "Budget $500 fixed"}) is None

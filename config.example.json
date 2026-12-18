@@ -9,81 +9,161 @@
     "portfolio": "https://www.upwork.com/freelancers/tu-perfil",
     "github": "https://github.com/misval"
   },
-
   "cv": {
     "es": "cv/CV_ES.pdf",
     "en": "cv/CV_EN.pdf"
   },
-
   "pais": "Argentina",
-
   "filtros": {
     "puesto_si": "\\baws\\b|amazon|connect|contact.?cent|call.?cent|ccaas|\\bivr\\b|\\blex\\b|lambda|serverless|cloud|devops|telephon|voice|chatbot|backend|engineer|develop|desarroll|program|integrat|integra|consult",
-    "puesto_no": "\\b(staff|principal|lead|director|head|vp|chief|architect|arquitecto)\\b|\\b(agent|agente|operador|teleoperador|representative|appointment setter|setter|telemarketing|sales|ventas|marketing|recruit|data entry|virtual assistant|asistente virtual|seo)\\b|\\b(fba|seller|kdp|ppc|listing|shopify|amazon ads|merch)\\b",
+    "puesto_no": "\\b(staff|principal|lead|director|head|vp|chief|architect|arquitecto)\\b|\\b(agent|agente|operador|teleoperador|representative|appointment setter|setter|closer|telemarketing|televentas|sales|ventas|comercial(?:es)?|marketing|recruit\\w*|data entry|virtual assistant|asistente virtual|seo)\\b|\\b(fba|seller|kdp|ppc|listings?|shopify|amazon ads|merch|marketplace listings?)\\b|\\b(data engineer|data scientist|\\.net|java|kotlin|php|wordpress|power bi|penetration|pentest\\w*|cybersecurity|react native)\\b",
     "lugar_si": "argentin|buenos aires|latam|latin america|latinoam|south america|americas\\b|remote|remoto|freelance",
     "lugar_global": "\\b(worldwide|anywhere|global)\\b",
     "lugar_no": "\\b(us only|usa only|united states only|emea only|apac only|europe only|on.?site|presencial)\\b",
-    "modalidad_si": "freelanc|contract|contractor|contrato|part.?time|medio tiempo|fractional|consultant|consultor|hourly|por hora|1099|\\bb2b\\b|por proyecto|independiente",
+    "modalidad_si": "freelanc|\\bcontract\\b|contract role|contrato por|part.?time|medio tiempo|fractional|consultant|consultor|hourly|por hora|1099|\\bb2b\\b|por proyecto|independiente|project.?based|short.?term",
     "tarifa_minima_hora_usd": 25,
     "presupuesto_fijo_minimo_usd": 150,
     "anos_minimos": 0,
     "anos_maximos": 6,
     "antiguedad_maxima_dias": 30,
     "antiguedad_freelance_dias": 10,
-    "palabras_si": ["amazon connect|aws connect|\\baws\\b|amazon web services|\\blambda\\b|cloudformation|\\bcdk\\b|terraform|amazon lex|ccaas|contact flows?|\\bivr\\b|contact center"],
+    "palabras_si": [
+      "amazon connect|aws connect|\\baws\\b|amazon web services|\\blambda\\b|cloudformation|\\bcdk\\b|terraform|amazon lex|ccaas|contact flows?|\\bivr\\b|contact center"
+    ],
     "palabras_no": "",
-    "workana_idiomas": ["es", "en"],
+    "workana_idiomas": [
+      "es",
+      "en"
+    ],
     "getonbrd_seniority_max": 4,
-    "rocketship_lugares": ["argentina", "latin-america"]
+    "rocketship_lugares": [
+      "argentina",
+      "latin-america"
+    ],
+    "modalidad_no": "full.?time|tiempo completo|jornada completa|40\\s*(?:hours|horas|hrs)"
   },
-
   "ajuste": {
     "stack": "amazon connect|aws connect|contact flows?|contact lens|amazon lex|\\blex\\b|lambda|dynamodb|cloudformation|\\bcdk\\b|terraform|api gateway|kinesis|cloudwatch|step functions|\\bs3\\b|python|node\\.?js|typescript|salesforce|servicenow|zendesk|\\bivr\\b|ccaas|genesys|twilio|polly|transcribe|bedrock|amazon q",
     "prioridad": "amazon connect|aws connect|contact flows?|ccaas",
     "alto_desde": 4,
     "medio_desde": 2
   },
-
   "agente": {
     "stack": [
-      ["Amazon Connect", "amazon connect|aws connect"],
-      ["contact flows", "contact flows?|ivr"],
-      ["AWS Lambda", "\\blambda\\b"],
-      ["Amazon Lex", "\\blex\\b"],
-      ["DynamoDB", "dynamodb"],
-      ["CloudFormation", "cloudformation|\\bcdk\\b|infrastructure as code|\\biac\\b"],
-      ["Python", "python"],
-      ["Node.js", "node(?:\\.?js)?\\b"]
+      [
+        "Amazon Connect",
+        "amazon connect|aws connect"
+      ],
+      [
+        "contact flows",
+        "contact flows?|ivr"
+      ],
+      [
+        "AWS Lambda",
+        "\\blambda\\b"
+      ],
+      [
+        "Amazon Lex",
+        "\\blex\\b"
+      ],
+      [
+        "DynamoDB",
+        "dynamodb"
+      ],
+      [
+        "CloudFormation",
+        "cloudformation|\\bcdk\\b|infrastructure as code|\\biac\\b"
+      ],
+      [
+        "Python",
+        "python"
+      ],
+      [
+        "Node.js",
+        "node(?:\\.?js)?\\b"
+      ]
     ],
     "brecha": [
-      ["Genesys", "genesys"],
-      ["Five9", "five9"],
-      ["Twilio Flex", "twilio flex"],
-      ["Salesforce Service Cloud", "service cloud|salesforce"],
-      ["Kubernetes", "kubernetes|\\bk8s\\b"]
+      [
+        "Genesys",
+        "genesys"
+      ],
+      [
+        "Five9",
+        "five9"
+      ],
+      [
+        "Twilio Flex",
+        "twilio flex"
+      ],
+      [
+        "Salesforce Service Cloud",
+        "service cloud|salesforce"
+      ],
+      [
+        "Kubernetes",
+        "kubernetes|\\bk8s\\b"
+      ]
     ],
     "proyectos": [
-      [{"es": "una solución de callbacks en Amazon Connect para un banco", "en": "a callback solution on Amazon Connect for a bank"},
-       "callback|queue|cola|wait time|espera|banco|bank|financ",
-       {"es": "callbacks en Amazon Connect", "en": "Amazon Connect callbacks"}],
-      [{"es": "extensiones a medida para Amazon Connect (Lambda + contact flows)", "en": "custom Amazon Connect extensions (Lambda + contact flows)"},
-       "amazon connect|contact flow|lambda|ivr|integrat",
-       {"es": "extensiones para Amazon Connect", "en": "Amazon Connect extensions"}],
-      [{"es": "una migración de contact center a AWS", "en": "a contact center migration to AWS"},
-       "migrat|migra|genesys|avaya|cisco|five9|legacy",
-       {"es": "una migración a AWS", "en": "an AWS migration"}],
-      [{"es": "un pipeline de transcripción de audio en AWS", "en": "an audio transcription pipeline on AWS"},
-       "transcri|speech|voice|audio|contact lens|analytics",
-       {"es": "transcripción de audio en AWS", "en": "audio transcription on AWS"}]
+      [
+        {
+          "es": "una solución de callbacks en Amazon Connect para un banco",
+          "en": "a callback solution on Amazon Connect for a bank"
+        },
+        "callback|queue|cola|wait time|espera|banco|bank|financ",
+        {
+          "es": "callbacks en Amazon Connect",
+          "en": "Amazon Connect callbacks"
+        }
+      ],
+      [
+        {
+          "es": "extensiones a medida para Amazon Connect (Lambda + contact flows)",
+          "en": "custom Amazon Connect extensions (Lambda + contact flows)"
+        },
+        "amazon connect|contact flow|lambda|ivr|integrat",
+        {
+          "es": "extensiones para Amazon Connect",
+          "en": "Amazon Connect extensions"
+        }
+      ],
+      [
+        {
+          "es": "una migración de contact center a AWS",
+          "en": "a contact center migration to AWS"
+        },
+        "migrat|migra|genesys|avaya|cisco|five9|legacy",
+        {
+          "es": "una migración a AWS",
+          "en": "an AWS migration"
+        }
+      ],
+      [
+        {
+          "es": "un pipeline de transcripción de audio en AWS",
+          "en": "an audio transcription pipeline on AWS"
+        },
+        "transcri|speech|voice|audio|contact lens|analytics",
+        {
+          "es": "transcripción de audio en AWS",
+          "en": "audio transcription on AWS"
+        }
+      ]
     ],
-    "stack_defecto": {"es": "Amazon Connect y AWS", "en": "Amazon Connect and AWS"},
-    "proyecto_defecto": {"es": "implementaciones de Amazon Connect", "en": "Amazon Connect implementations"},
+    "stack_defecto": {
+      "es": "Amazon Connect y AWS",
+      "en": "Amazon Connect and AWS"
+    },
+    "proyecto_defecto": {
+      "es": "implementaciones de Amazon Connect",
+      "en": "Amazon Connect implementations"
+    },
     "pitch_es": "Hola, leí tu proyecto \"{puesto}\". Trabajo como freelance con {stack}, y lo más parecido que hice es {proyecto}.\n\nCómo lo encararía:\n1. Revisar tu instancia / contact flows actuales y cerrar el alcance con vos.\n2. Pasarte un plan con estimado de horas antes de arrancar.\n3. Implementar, probar en un entorno aparte y documentar lo entregado.\n\nMi tarifa es USD {tarifa}/h. ¿Me contás cuántos agentes y colas manejan hoy y con qué sistemas tiene que integrarse?\n\n{nombre}",
     "pitch_en": "Hi, I read your project \"{puesto}\". I work freelance with {stack}, and the closest thing I've delivered is {proyecto}.\n\nHow I'd approach it:\n1. Review your current instance / contact flows and agree on scope.\n2. Send you a plan with an hour estimate before starting.\n3. Build, test in a separate environment and document what I deliver.\n\nMy rate is USD {tarifa}/h. Could you tell me how many agents and queues you run today and which systems it needs to integrate with?\n\n{nombre}",
     "mensaje_es": "Hola, soy {nombre_corto}, {titulo_es}. Vi \"{puesto}\": hice {corto}. ¿Charlamos 15 min? {portfolio}",
     "mensaje_en": "Hi, I'm {nombre_corto}, {titulo}. Saw \"{puesto}\": I built {corto}. Up for a 15-min call? {portfolio}"
   },
-
   "mail": {
     "asunto_es": "Propuesta: {puesto} — {nombre} (Amazon Connect / AWS)",
     "cuerpo_es": "Hola:\n\nVi tu publicación \"{puesto}\" y te escribo porque es exactamente lo que hago: proyectos freelance con Amazon Connect y AWS (contact flows, Lambda, Lex, integraciones).\n\nSi me contás un poco más del alcance, te paso un plan con estimado de horas. Mi tarifa es USD {tarifa}/h.\n\nPortfolio: {portfolio}\nGitHub: {github}\n\nSaludos,\n{nombre}\n{email}",
