@@ -253,7 +253,7 @@ def desde_freelancer(consulta, fallos):
         por_hora = p.get("type") == "hourly"
         habilidades = ", ".join(j.get("name", "") for j in p.get("jobs") or [])
         yield dict(
-            fuente="Freelancer.com", empresa=f"cliente {p.get('owner_id', '')}", puesto=p.get("title", ""),
+            fuente="Freelancer.com", empresa=f"cliente #{p.get('owner_id') or p.get('id')} (Freelancer.com)", puesto=p.get("title", ""),
             ubicacion=UBICACION_FREELANCE, url=f"https://www.freelancer.com/projects/{p.get('seo_url', p.get('id'))}",
             fecha=fecha_de_epoch(p.get("time_submitted")),
             texto=limpiar(f"{p.get('description') or p.get('preview_description', '')} Habilidades: {habilidades}"),
